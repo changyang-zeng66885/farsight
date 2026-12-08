@@ -14,7 +14,7 @@ pip install transformers==4.57.3 accelerate datasets evaluate wandb scikit-learn
 
 ## Usage
 
-### 1. Fit & Attention Overlap Eval & Visual
+### 1. Fit
 
 ```bash
 export CUDA_VISIBLE_DEVICES="0"
