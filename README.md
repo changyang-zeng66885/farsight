@@ -1,6 +1,18 @@
 # Louder from Afar: Distance-Calibrated KV Cache Eviction
 
-The key--value (KV) cache is a dominant memory bottleneck in long-context LLM inference, and cache eviction relieves it by discarding the KV pairs least likely to be needed again. Prevailing methods---including H2O, SnapKV, and KVzip---decide what to keep on a single premise: importance persists. They read importance from the attention matrix, treating an attention weight as equally strong evidence regardless of how far it reached. Attention, however, is predominantly local, so a large weight can mark a token that served its immediate neighborhood but is unlikely to be needed later. We argue that what persists is not importance in general but \emph{long-range} importance, and formulate the hypothesis of \emph{long-range importance persistence}: a token that is long-range important in the observed context tends to remain long-range important in the context still to come. Attention, in other words, speaks louder from afar. We realize this as a calibration rather than as a new score. FarSight rescales every attention observation by a distance-dependent calibration coefficient fitted offline on a small calibration set, and then defers to the host method's unchanged aggregation and selection. Applied to KVzip, FarSight improves the LongBench 16-task macro-average at every budget on both Qwen3-4B and Qwen3-8B, including gains of 9.5 and 10.4 points, respectively, at a 512-token budget. On Qwen3-4B at that budget, it raises Passage Retrieval from 11.0 to 91.5, compared with 97.0 under full-cache inference. On both Qwen3-4B and Qwen3-8B, FarSight also improves the RULER contextual average in every reported configuration, with no retraining and no increase in peak decoding memory.
+
+
+
+
+## Overview
+
+The key--value (KV) cache is a dominant memory bottleneck in long-context LLM inference, and cache eviction relieves it by discarding the KV pairs least likely to be needed again. Prevailing methods---including H2O, SnapKV, and KVzip---decide what to keep on a single premise: importance persists. They read importance from the attention matrix, treating an attention weight as equally strong evidence regardless of how far it reached. Attention, however, is predominantly local, so a large weight can mark a token that served its immediate neighborhood but is unlikely to be needed later. We argue that what persists is not importance in general but long-range importance, and formulate the hypothesis of long-range importance persistence: a token that is long-range important in the observed context tends to remain long-range important in the context still to come. Attention, in other words, speaks louder from afar. We realize this as a calibration rather than as a new score. FarSight rescales every attention observation by a distance-dependent calibration coefficient fitted offline on a small calibration set, and then defers to the host method's unchanged aggregation and selection. Applied to KVzip, FarSight improves the LongBench 16-task macro-average at every budget on both Qwen3-4B and Qwen3-8B, including gains of 9.5 and 10.4 points, respectively, at a 512-token budget. On Qwen3-4B at that budget, it raises Passage Retrieval from 11.0 to 91.5, compared with 97.0 under full-cache inference. On both Qwen3-4B and Qwen3-8B, FarSight also improves the RULER contextual average in every reported configuration, with no retraining and no increase in peak decoding memory.
+
+
+![](assets/fig_intro_locality.png)
+Figure: Locally important vs. long-range important tokens(constructed example, not measured attention). (a) A large weight spanning two tokens closes a local pattern but need not remainuseful.(b)An equally large weight spanning thousands of tokens marks a key that later queries reach for again. Magnitude alone does not distinguish the two; a distance indexed calibration coefficient cd can rescale their evidence.
+
+
 
 ## Environments
 
